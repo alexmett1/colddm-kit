@@ -1,8 +1,5 @@
 "use client";
 
-import { useAuth } from "@clerk/nextjs";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { motion } from "framer-motion";
 
 const plans = [
@@ -29,35 +26,13 @@ const plans = [
       "Save & manage history",
       "All platforms supported",
     ],
-    cta: "Upgrade to Pro",
-    disabled: false,
+    cta: "Prototype: checkout disabled",
+    disabled: true,
     highlight: true,
   },
 ];
 
 export default function PricingPage() {
-  const { isSignedIn } = useAuth();
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
-
-  async function handleUpgrade() {
-    if (!isSignedIn) {
-      router.push("/sign-in");
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const res = await fetch("/api/stripe/checkout", { method: "POST" });
-      const data = await res.json();
-      if (data.url) {
-        window.location.href = data.url;
-      }
-    } catch {
-      setLoading(false);
-    }
-  }
-
   return (
     <main className="mx-auto max-w-4xl px-6 py-16">
       <div className="mb-12 text-center">
@@ -101,15 +76,15 @@ export default function PricingPage() {
               ))}
             </ul>
             <button
-              onClick={plan.highlight ? handleUpgrade : undefined}
-              disabled={plan.disabled || loading}
+              type="button"
+              disabled={plan.disabled}
               className={`mt-8 w-full rounded-full py-3 text-sm font-semibold transition-colors ${
                 plan.highlight
                   ? "bg-accent text-white hover:bg-accent-dark disabled:opacity-60"
                   : "border border-border text-foreground/40"
               }`}
             >
-              {loading && plan.highlight ? "Redirecting…" : plan.cta}
+              {plan.cta}
             </button>
           </motion.div>
         ))}
